@@ -1,44 +1,54 @@
 from math import sin, cos, pi
 
-info = ["Sohamw-dev ----------", "OS: macOS",
-        "IDE: VS Code", "Languages: JavaScript",
-        "Hobbies: Coding", "Email: sohamwagh88@gmail.com"]
+code = ['const developer = {',
+        '  name: "Soham",',
+        '  os: "macOS",',
+        '  editor: "VS Code",',
+        '  language: "JavaScript",',
+        '  hobby: "Coding",',
+        '};',
+        'while (alive) { eat(); code(); sleep(); }']
+
+def cube(A, B):
+    screen = [[" "] * 40 for _ in range(22)]
+    depth = [[0] * 40 for _ in range(22)]
+    steps = [s / 25 for s in range(-25, 26)]
+    for u in steps:
+        for v in steps:
+            faces = [(u, v, -1), (u, v, 1), (-1, u, v),
+                     (1, u, v), (u, -1, v), (u, 1, v)]
+            for (x, y, z), ch in zip(faces, "@$#*=+"):
+                y, z = y*cos(A) - z*sin(A), y*sin(A) + z*cos(A)
+                x, z = x*cos(B) + z*sin(B), z*cos(B) - x*sin(B)
+                D = 1 / (z + 5)
+                px, py = int(20 + 58*D*x), int(11 + 32*D*y)
+                if 0 <= px < 40 and 0 <= py < 22 and D > depth[py][px]:
+                    depth[py][px] = D
+                    screen[py][px] = ch
+    return ["".join(row) for row in screen]
 
 def text(x, y, color, s):
     return f'<text x="{x}" y="{y}" fill="{color}" xml:space="preserve">{s}</text>'
 
-def donut(A, B):
-    screen = [[" "] * 40 for _ in range(22)]
-    depth = [[0] * 40 for _ in range(22)]
-    for a in range(0, 628, 7):
-        for b in range(0, 628, 2):
-            j, i = a / 100, b / 100
-            c, l, f, d = sin(i), cos(i), sin(j), cos(j)
-            e, g, n, m = sin(A), cos(A), sin(B), cos(B)
-            h = d + 2
-            D = 1 / (c*h*e + f*g + 5)
-            t = c*h*g - f*e
-            x = int(20 + 30*D*(l*h*m - t*n))
-            y = int(11 + 15*D*(l*h*n + t*m))
-            light = int(8*((f*e - c*d*g)*m - c*d*e - f*g - l*d*n))
-            if 0 <= x < 40 and 0 <= y < 22 and D > depth[y][x]:
-                depth[y][x] = D
-                screen[y][x] = ".,-~:;=!*#$@"[max(light, 0)]
-    return ["".join(row) for row in screen]
+svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="750" height="390" '
+       'font-family="monospace" font-size="14">'
+       '<style>.f{visibility:hidden;animation:s 4s step-end infinite}'
+       '@keyframes s{0%{visibility:visible}2.5%{visibility:hidden}}</style>'
+       '<rect width="100%" height="100%" rx="10" fill="#0d1117"/>')
 
-frames = ""
-for k in range(30):
-    turn = 2 * pi * k / 30
-    rows = donut(turn, turn)
-    body = "".join(text(20, 30 + y*16, "#58a6ff", r) for y, r in enumerate(rows))
-    frames += f'<g class="f" style="animation-delay:{k/10}s">{body}</g>'
+for k in range(40):
+    turn = 2 * pi * k / 40
+    body = "".join(text(20, 30 + i*16, "#d2a8ff", r)
+                   for i, r in enumerate(cube(turn, turn)))
+    svg += f'<g class="f" style="animation-delay:{k/10}s">{body}</g>'
 
-right = "".join(text(400, 100 + y*24, "#ffa657", s) for y, s in enumerate(info))
-style = ("<style>.f{visibility:hidden;animation:s 3s step-end infinite}"
-         "@keyframes s{0%{visibility:visible}3.333%{visibility:hidden}}</style>")
+T = len(code) + 4
+for i, line in enumerate(code):
+    y = 100 + i * 26
+    svg += (f'<clipPath id="c{i}"><rect x="380" y="{y-16}" height="24" width="0">'
+            f'<animate attributeName="width" values="0;0;360;360" '
+            f'keyTimes="0;{i/T:.3f};{(i+1)/T:.3f};1" dur="{T}s" '
+            'repeatCount="indefinite"/></rect></clipPath>'
+            f'<g clip-path="url(#c{i})">{text(380, y, "#7ee787", line)}</g>')
 
-open("profile.svg", "w").write(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="750" height="390" '
-    'font-family="monospace" font-size="14">' + style +
-    '<rect width="100%" height="100%" rx="10" fill="#0d1117"/>' +
-    frames + right + '</svg>')
+open("profile.svg", "w").write(svg + "</svg>")
