@@ -4,8 +4,9 @@ code = ['const developer = {',
         '  name: "Soham",',
         '  os: "macOS",',
         '  editor: "VS Code",',
-        '  language: "JavaScript",',
-        '  hobby: "Coding",',
+        '  language: "JavaScript,Java,Rust",',
+        '  Stacks: "Nodejs,MongoDB,Postgre,Mysql,Expressjs",',
+        '  hobby: ",Chess,Coding",',
         '};',
         'while (alive) { eat(); code(); sleep(); }']
 
